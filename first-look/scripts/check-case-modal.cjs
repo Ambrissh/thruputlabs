@@ -12,11 +12,11 @@ const context={section,dialog,media:{matches:false},projects:data,document,windo
 // The handler obtains the dialog with getElementById, like the real page.
 const getTemplate=document.getElementById.bind(document);document.getElementById=id=>id==='case-detail-dialog'?dialog:getTemplate(id);
 vm.createContext(context);const handlers=source.slice(source.indexOf('  const intro='),source.indexOf('  const original='));vm.runInContext(handlers,context);
-assert.equal(observed,5,'All thumbnail cards should receive reveal observation');
+assert.equal(observed,data.length,'All thumbnail cards should receive reveal observation');
 for(const tile of tiles){
  const event={target:{closest:()=>tile},preventDefault(){this.defaultPrevented=true}};listeners.click(event);
  assert.equal(event.defaultPrevented,true,'Case clicks must stay on the current page');assert.equal(dialog.open,true);assert.equal(rendered.slug,tile.dataset.caseOpen);assert.equal(brand.textContent,tile.brand);assert.equal(dialog.attributes['aria-labelledby'],'case-title-'+tile.dataset.caseOpen);assert.equal(rootClasses.has('case-detail-open'),true);
  closeButton.onclick();assert.equal(dialog.open,false);assert.equal(rendered,null);assert.equal(rootClasses.has('case-detail-open'),false);assert.equal(tile.focused,true,'Closing must restore focus without scrolling the page');
 }
-assert.equal(paused,5);assert.equal(resumed,5);assert.equal(stopped,5);assert.equal(running,5);
-console.log('PASS: all five case stories open on-page, pause background momentum, close cleanly and restore focus.');
+assert.equal(paused,data.length);assert.equal(resumed,data.length);assert.equal(stopped,data.length);assert.equal(running,data.length);
+console.log(`PASS: all ${data.length} case stories open on-page, pause background momentum, close cleanly and restore focus.`);

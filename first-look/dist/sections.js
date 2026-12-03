@@ -1,52 +1,13 @@
 (()=>{
 'use strict';
 const media=matchMedia('(prefers-reduced-motion: reduce)'),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,smooth=(a,b,t)=>{const v=clamp((t-a)/(b-a));return v*v*(3-2*v);};
-let reduced=media.matches,botEntry=0;
-// Scroll reveals use the same restrained word treatment as the opening screen.
-const headlines=[...document.querySelectorAll('.reveal-lines')];
-for(const heading of headlines){const walker=document.createTreeWalker(heading,NodeFilter.SHOW_TEXT),nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);for(const node of nodes){const fragment=document.createDocumentFragment();for(const part of node.textContent.split(/(\s+)/)){if(!part)continue;if(/^\s+$/.test(part))fragment.append(document.createTextNode(part));else{const word=document.createElement('span');word.className='reveal-word';word.textContent=part;fragment.append(word);}}node.replaceWith(fragment);}}
-const reveals=[...document.querySelectorAll('[data-reveal]')],aboutRows=[...document.querySelectorAll('[data-about-mode]')];
-const headingEntries=headlines.map(element=>({element,words:[...element.querySelectorAll('.reveal-word')],about:!!element.closest('#about'),progress:-1}));
-const revealEntries=reveals.map(element=>({element,bot:element.classList.contains('bot-scene'),progress:-1}));
-const measured=[...new Set([...headlines,...reveals,...aboutRows])],geometry=new Map(),serviceProgress=new Map();
-let scheduled=false,aboutActive=-1,layoutDirty=true,pageHeight=0;
-function layoutTop(element){let top=0;for(let node=element;node;node=node.offsetParent)top+=node.offsetTop;return top;}
-function measureLayout(){
-  // offsetTop excludes our reveal transforms, so animation cannot invalidate these positions.
-  for(const element of measured)geometry.set(element,{top:layoutTop(element),height:element.offsetHeight});
-  pageHeight=document.documentElement.scrollHeight;layoutDirty=false;
+let reduced=media.matches;
+// Reveal each section once, without tying readability or position to scrolling.
+const revealTargets=[...document.querySelectorAll('.reveal-lines,[data-reveal]')];
+if(!reduced){
+ const observer=new IntersectionObserver(entries=>{for(const entry of entries)if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target);}},{threshold:0,rootMargin:'0px 0px 40px 0px'});
+ for(const element of revealTargets){element.classList.add('section-reveal');observer.observe(element);}
 }
-function updateAbout(){
-  let closest=0,distance=Infinity;const anchor=scrollY+innerHeight*.48;
-  aboutRows.forEach((row,index)=>{
-    const r=geometry.get(row),top=r.top-scrollY,progress=clamp((innerHeight*.82-top)/(innerHeight*.5)),d=Math.abs(r.top+r.height*.5-anchor);
-    if(progress!==serviceProgress.get(row)){serviceProgress.set(row,progress);row.style.setProperty('--service-progress',String(progress));}
-    if(d<distance){distance=d;closest=index;}
-  });
-  if(closest!==aboutActive){aboutActive=closest;aboutRows.forEach((row,index)=>row.classList.toggle('is-active',index===closest));window.dispatchEvent(new CustomEvent('thruput:service',{detail:{index:closest}}));}
-}
-function reveal(){
-  scheduled=false;if(layoutDirty)measureLayout();
-  const atEnd=scrollY+innerHeight>=pageHeight-3;
-  for(const entry of headingEntries){
-    const top=geometry.get(entry.element).top-scrollY,p=reduced||atEnd&&top<innerHeight?1.5:clamp((innerHeight*.92-top)/(innerHeight*.42));
-    if(p===entry.progress)continue;entry.progress=p;
-    entry.words.forEach((word,i)=>{const n=clamp((p-i/entry.words.length*.5)/.5);word.style.setProperty('--word-opacity',String((entry.about?.16:.24)+n*(entry.about?.84:.76)));word.style.setProperty('--word-y',`${(1-n)*(entry.about?22:10)}px`);word.style.setProperty('--word-blur',`${(1-n)*(entry.about?2.5:0)}px`);});
-  }
-  for(const entry of revealEntries){
-    const top=geometry.get(entry.element).top-scrollY,n=reduced||atEnd&&top<innerHeight?1:clamp((innerHeight*.96-top)/(innerHeight*.25));
-    if(entry.bot)botEntry=n;
-    if(n===entry.progress)continue;entry.progress=n;
-    entry.element.style.setProperty('--reveal-opacity',String(.25+n*.75));entry.element.style.setProperty('--reveal-y',`${(1-n)*18}px`);
-  }
-  updateAbout();
-}
-function queueReveal(){if(!scheduled){scheduled=true;requestAnimationFrame(reveal);}}
-function invalidateLayout(){layoutDirty=true;queueReveal();}
-document.documentElement.classList.add('motion-ready');
-addEventListener('scroll',queueReveal,{passive:true});addEventListener('resize',invalidateLayout);
-const layoutObserver=new ResizeObserver(invalidateLayout);layoutObserver.observe(document.body);for(const element of measured)layoutObserver.observe(element);
-document.fonts?.ready.then(invalidateLayout);reveal();
 // All art is drawn as live ASCII on transparent canvas; no image assets or panels.
 // Glyph pixels keep their original font and colour; animation only copies sprites.
 function glyphAtlas(font,glyphs,colors,dpr){const sheet=document.createElement('canvas'),ink=sheet.getContext('2d'),pixels=Math.ceil((parseFloat(font)*1.8+4)*dpr),pitch=pixels/dpr;sheet.width=pixels*glyphs.length;sheet.height=pixels*colors.length;ink.setTransform(dpr,0,0,dpr,0,0);ink.font=font;ink.textAlign='center';ink.textBaseline='middle';colors.forEach((color,b)=>{ink.fillStyle=color;for(let g=0;g<glyphs.length;g++)ink.fillText(glyphs[g],(g+.5)*pitch,(b+.5)*pitch);});return{draw(ctx,g,b,x,y){ctx.drawImage(sheet,g*pixels,b*pixels,pixels,pixels,x-pitch/2,y-pitch/2,pitch,pitch);}};}
@@ -74,7 +35,7 @@ function drawRelay(){if(!cards.length)return;const w=relay.width,h=relay.height,
  drawRobot(c,rx,base,scale,t*2.1,grips,i);}line(c,w*.025,h-5,w*.975,h-5,1,'#6f7052');});}
 function resizeRelay(){relay.resize();const next=relay.width<700?2:3;sync();if(next!==count||!cards.length){count=next;makeCards();}cardWidth=relay.width/count*.88;for(const card of cards)card.style.width=`${cardWidth}px`;cardHeights=cards.map(card=>card.offsetHeight);drawRelay();}new ResizeObserver(resizeRelay).observe(relayCanvas);new IntersectionObserver(([e])=>{relayVisible=e.isIntersecting;syncMotion();}).observe(relayCanvas);
 const botCanvas=document.getElementById('dot-bot'),botCtx=botCanvas.getContext('2d'),botPause=botCanvas;
-let botVisible=false,botTime=0,botCaption=-1,botPaused=reduced,botWidth=1,botHeight=1,morphPosition=reduced?Math.max(0,aboutActive):0,morphGoal=Math.max(0,aboutActive),botAtlas=null;
+let botVisible=false,botTime=0,botPaused=reduced,botWidth=1,botHeight=1,botAtlas=null;
 
 // Equal-sized point clouds morph into one another, rather than swapping images.
 function targetCloud(mode){const buffer=document.createElement('canvas');buffer.width=120;buffer.height=100;const c=buffer.getContext('2d',{willReadFrequently:true});
@@ -84,13 +45,12 @@ function targetCloud(mode){const buffer=document.createElement('canvas');buffer.
  if(mode===3){c.strokeStyle='#bec8ad';c.lineWidth=4.5;c.beginPath();c.arc(56,39,23,0,Math.PI*2);c.stroke();line(c,73,56,91,76,6,'#bf885e');line(c,44,30,68,30,2,'#b8c5a4');line(c,44,39,65,39,2,'#b8c5a4');line(c,44,48,60,48,2,'#c38b60');}
  const d=c.getImageData(0,0,120,100).data,points=[];for(let y=0;y<100;y++)for(let x=0;x<120;x++){const i=(y*120+x)*4;if(d[i+3]<130)continue;points.push({x:x-60,y:y-48,l:(d[i]*.25+d[i+1]*.65+d[i+2]*.1)/255,w:d[i]>d[i+1]*1.13});}points.sort((a,b)=>Math.atan2(a.y,a.x)-Math.atan2(b.y,b.x)||Math.hypot(a.x,a.y)-Math.hypot(b.x,b.y));return Array.from({length:2200},(_,i)=>points[Math.min(points.length-1,Math.floor((i+.5)/2200*points.length))]);}
 const targets=[targetCloud(0),targetCloud(1),targetCloud(2),targetCloud(3)],metal=['#616e56','#89977b','#a9b69b','#c5cdb8','#e0e2ce'],morphGlyphs='·.:oO@';
-function drawBot(){if(!botAtlas)return;const t=botTime,mobile=botWidth<450,slot=t/3.2,mode=mobile?Math.floor(slot)%4:Math.min(3,Math.floor(morphPosition)),next=mobile?(mode+1)%4:Math.min(3,mode+1),local=slot%1,p=reduced?0:mobile?smooth(.49,.87,local):smooth(0,1,morphPosition-mode),from=targets[mode],to=targets[next],unit=Math.min(botWidth/96,botHeight/88)*1.07,cx=botWidth*.5,cy=botHeight*.47,bob=Math.sin(t*2)*3,angle=Math.sin(t*.8)*.035,cos=Math.cos(angle),sin=Math.sin(angle),burst=Math.sin(Math.PI*p),entry=1-botEntry;
+function drawBot(){if(!botAtlas)return;const t=botTime,slot=t/3.2,mode=reduced?0:Math.floor(slot)%4,next=(mode+1)%4,local=slot%1,p=reduced?0:smooth(.49,.87,local),from=targets[mode],to=targets[next],unit=Math.min(botWidth/96,botHeight/88)*1.07,cx=botWidth*.5,cy=botHeight*.47,bob=Math.sin(t*2)*3,angle=Math.sin(t*.8)*.035,cos=Math.cos(angle),sin=Math.sin(angle),burst=Math.sin(Math.PI*p);
  botCtx.clearRect(0,0,botWidth,botHeight);
- for(let i=0;i<from.length;i++){const a=from[i],b=to[i],l=lerp(a.l,b.l,p),warm=(p<.5?a.w:b.w)||(i%19===0),bucket=warm?5:Math.min(4,Math.floor(l*5));let x=lerp(a.x,b.x,p),y=lerp(a.y,b.y,p);const scatter=burst*2.8+entry*11;x+=Math.sin(i*2.399+t*.3)*scatter;y+=Math.cos(i*1.618+t*.2)*scatter;if(mode===2&&p<.1){const cluster=Math.round((a.x+25)/25);y+=Math.sin(t*4-cluster*.85)*2;}const px=cx+(x*cos-y*sin)*unit,py=cy+(x*sin+y*cos)*unit+bob;botAtlas.draw(botCtx,Math.min(5,Math.max(0,Math.floor(l*5))),bucket,px,py);}
+ for(let i=0;i<from.length;i++){const a=from[i],b=to[i],l=lerp(a.l,b.l,p),warm=(p<.5?a.w:b.w)||(i%19===0),bucket=warm?5:Math.min(4,Math.floor(l*5));let x=lerp(a.x,b.x,p),y=lerp(a.y,b.y,p);const scatter=burst*2.8;x+=Math.sin(i*2.399+t*.3)*scatter;y+=Math.cos(i*1.618+t*.2)*scatter;if(mode===2&&p<.1){const cluster=Math.round((a.x+25)/25);y+=Math.sin(t*4-cluster*.85)*2;}const px=cx+(x*cos-y*sin)*unit,py=cy+(x*sin+y*cos)*unit+bob;botAtlas.draw(botCtx,Math.min(5,Math.max(0,Math.floor(l*5))),bucket,px,py);}
  }
 function resizeBot(){const r=botCanvas.getBoundingClientRect();botWidth=Math.max(1,r.width);botHeight=Math.max(1,r.height);const dpr=Math.min(devicePixelRatio||1,2);botCanvas.width=Math.round(botWidth*dpr);botCanvas.height=Math.round(botHeight*dpr);botCtx.setTransform(dpr,0,0,dpr,0,0);const fontSize=Math.max(6.5,Math.min(botWidth/96,botHeight/88)*1.07*1.72);botAtlas=glyphAtlas(`${fontSize}px "Helvetica Neue",Helvetica,Arial,sans-serif`,morphGlyphs,[...metal,"#ca895e"],dpr);drawBot();}
 function syncBot(){botPause.setAttribute('aria-pressed',String(botPaused));botPause.setAttribute('aria-label',`${botPaused?'Play':'Pause'} the ASCII character transformations`);}function toggleBot(){botPaused=!botPaused;syncBot();syncMotion();}botPause.onclick=toggleBot;botPause.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleBot();}});syncBot();
-window.addEventListener('thruput:service',event=>{const index=Number(event.detail.index);if(!Number.isFinite(index))return;morphGoal=clamp(index,0,3);if(reduced){morphPosition=morphGoal;drawBot();}});
 new ResizeObserver(resizeBot).observe(botCanvas);new IntersectionObserver(([e])=>{botVisible=e.isIntersecting;syncMotion();}).observe(botCanvas);
 // Scene animation lifecycle: one loop only while a visible scene is playing.
 let sceneFrame=0,last=0;
@@ -100,8 +60,8 @@ function stopScenes(){cancelAnimationFrame(sceneFrame);sceneFrame=0;last=0;}
 function syncMotion(){if(wantsMotion())runScenes();else stopScenes();}
 function tick(now){sceneFrame=0;if(!wantsMotion())return;const dt=last?Math.min((now-last)/1000,.05):0;last=now;
 if(relayVisible&&!paused){reviewTime+=dt;if(reviewTime>=CYCLE){reviewTime-=CYCLE;reviewIndex=(reviewIndex-1+reviews.length)%reviews.length;showReviews();}drawRelay();}
-if(botVisible&&!botPaused){botTime+=dt;morphPosition=lerp(morphPosition,morphGoal,1-Math.exp(-dt*7));if(Math.abs(morphGoal-morphPosition)<.002)morphPosition=morphGoal;drawBot();}
+if(botVisible&&!botPaused){botTime+=dt;drawBot();}
 sceneFrame=requestAnimationFrame(tick);}
 document.addEventListener('visibilitychange',syncMotion);addEventListener('pagehide',stopScenes);addEventListener('pageshow',syncMotion);syncMotion();
-media.addEventListener('change',e=>{reduced=e.matches;if(reduced){paused=true;botPaused=true;}sync();syncBot();syncMotion();queueReveal();drawRelay();drawBot();});
+media.addEventListener('change',e=>{reduced=e.matches;if(reduced){paused=true;botPaused=true;}sync();syncBot();syncMotion();if(reduced)revealTargets.forEach(element=>element.classList.add('is-visible'));drawRelay();drawBot();});
 })();

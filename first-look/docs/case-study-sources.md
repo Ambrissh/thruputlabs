@@ -2,6 +2,12 @@
 
 Case text is authored for the portfolio. Capability descriptions are grounded in the listed source projects and public sites. No ranking gains, revenue gains, delivery-hour claims or testimonial results are invented.
 
+## Jaimahee
+
+The redesign and migration are documented in `../jmnew/jaimahee-minimalist/LAUNCH.md` and `SEO-AUDIT.md` relative to the outer Thruput workspace. `GEO-BENCHMARK.md` documents the 20-prompt baseline and the research that informed the four dedicated service pages. The case describes the launch, early indexing and baseline recorded in the handover. The project site's homepage and four service pages were checked on 3 December 2026. [Jaimahee](https://jaimahee.com/)
+
+The case cover uses the oonjal photograph from the Jaimahee homepage. The inline screenshot comes from the November 25 redesign check in `../jmnew/output/jaimahee-milestone-update.jpg`.
+
 ## Ayini Boutique
 
 Completed SEO scope: `/Users/ambrissh/Documents/Codex/2026-07-15/th/work/create_ayini_seo_report.py` and its completion reports in `outputs/`. Two local service pages, two supporting articles, metadata/navigation/collection cleanup, Search Console and Google Business Profile work.

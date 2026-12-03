@@ -11,19 +11,21 @@ TITLES={
  'blog/ai-seo-geo-workflow.html':'AI-Native SEO & GEO: The Vibe Coding Analogy | Thruput Labs',
  'blog/supermarket-theory-of-building-an-agency.html':'The Supermarket Analogy for Agencies | Thruput Labs',
  'case-studies/surprise-bros.html':'Surprise Bro’s Workflow Automation Case Study | Thruput Labs',
+ 'case-studies/jaimahee.html':'Jaimahee Website Redesign & GEO Case Study | Thruput Labs',
  'case-studies/ayini-boutique.html':'Ayini Boutique Local SEO Case Study | Thruput Labs',
  'case-studies/sigaram-physio.html':'Sigaram Physio SEO & GEO Case Study | Thruput Labs',
  'case-studies/pk-tex.html':'PK TEX Catalogue Website Case Study | Thruput Labs',
  'case-studies/ps4-gaming-lounge.html':'PS4 Gaming Lounge Website Case Study | Thruput Labs'
 }
 DESCRIPTIONS={
- 'index.html':'Thruput Labs builds custom workflows, automation and software, with SEO, GEO and AEO services that start with your business and test against real search evidence.',
- 'case-studies.html':'Explore Thruput Labs case studies in custom workflows, websites and SEO/GEO, including Surprise Bro’s, Ayini Boutique, Sigaram Physio, PK TEX and PS4 Gaming Lounge.',
+ 'index.html':SITE['description'],
+ 'case-studies.html':'See how Thruput Labs builds websites, improves search visibility through SEO and GEO, and automates daily work for businesses including Jaimahee and Surprise Bro’s.',
  'case-studies/surprise-bros.html':'How Thruput Labs connected billing, client events, attendance and salary records in one Surprise Bro’s workspace, with role-based access and familiar forms.',
+ 'case-studies/jaimahee.html':'How Thruput Labs redesigned Jaimahee’s Chennai wedding website and used a 20-prompt GEO benchmark to guide service content and search foundations.',
  'case-studies/ayini-boutique.html':'Ayini Boutique case study: local service pages for Thanjavur, collection and navigation improvements, search setup and an AI-discovery roadmap by Thruput Labs.',
  'case-studies/sigaram-physio.html':'Sigaram Physio case study: local SEO, GEO foundations, service pages, Google Business Profile work, tracking and English–Tamil access by Thruput Labs.',
- 'case-studies/pk-tex.html':'PK TEX website case study: a saree catalogue, product details and product-specific WhatsApp enquiries, delivered for ₹4,000 by Thruput Labs.',
- 'case-studies/ps4-gaming-lounge.html':'Thruput Labs built PS4 Gaming Lounge’s website for ₹4,000, bringing games, offers, pricing and booking information into one Thanjavur venue website.'
+ 'case-studies/pk-tex.html':'See how Thruput Labs built the PK TEX website around a saree catalogue, product details and product-specific WhatsApp enquiries.',
+ 'case-studies/ps4-gaming-lounge.html':'See how Thruput Labs brought games, offers and booking information together in a website for Thanjavur’s PS4 Gaming Lounge.'
 }
 logo='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="10" fill="#11130f"/><path d="M14 14h36v9H37v29H27V23H14z" fill="#d6d2bc"/></svg>'
 (DIST/'assets/brand/favicon.svg').write_text(logo)
@@ -34,7 +36,7 @@ for path in sorted(DIST.rglob('*.html')):
  relative=path.relative_to(DIST).as_posix();html=path.read_text();prefix='../'*len(path.relative_to(DIST).parts[:-1])
  canonical=ORIGIN+('/' if relative=='index.html' else '/'+relative);locations.append(canonical)
  title=unescape(re.search(r'<title>(.*?)</title>',html,re.S).group(1)).strip()
- if relative=='index.html':title='Thruput Labs | Workflows, Custom Software & SEO/GEO'
+ if relative=='index.html':title='Thruput Labs | Website Design, GEO & Workflow Automation'
  title=TITLES.get(relative,title)
  description=DESCRIPTIONS.get(relative)
  if not description:
@@ -50,8 +52,14 @@ for path in sorted(DIST.rglob('*.html')):
  page={'@type':page_type,'@id':canonical+'#page','url':canonical,'name':title.split(' | ')[0],'description':description,'isPartOf':{'@id':website['@id']},'publisher':{'@id':org['@id']},'inLanguage':SITE['language'],'primaryImageOfPage':{'@type':'ImageObject','url':IMAGE}}
  crumbs=[]
  if relative=='index.html':
-  services=[('Workflow automation','Automations that connect repetitive steps in your business.'),('Connected tools','Forms, spreadsheets and existing tools working together.'),('Custom software','Websites, dashboards and internal tools built around the job.'),('SEO, GEO & AEO','Technical and content audits, useful answers and recorded search and AI-citation checks.')]
-  page['mainEntity']=[{'@type':'Service','name':name,'description':text,'provider':{'@id':org['@id']},'url':ORIGIN+'/#about'} for name,text in services]
+  services=[
+   ('websites','Website design & development','Mobile-friendly websites with service pages, catalogues, booking and enquiry flows.'),
+   ('geo','GEO for AI search','Audit customer queries, improve business content and track mentions and citations in AI-generated answers.'),
+   ('automation','Workflow automation','Automations that connect repetitive steps in your business.'),
+   ('connected-tools','Connected tools','Forms, spreadsheets and existing tools working together.'),
+   ('custom-software','Custom software','Dashboards and internal tools built around the job.'),
+  ]
+  page['mainEntity']=[{'@type':'Service','name':name,'description':text,'provider':{'@id':org['@id']},'url':ORIGIN+'/#'+anchor} for anchor,name,text in services]
  elif relative=='case-studies.html':
   page['mainEntity']={'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':i+1,'name':c['brand'],'url':ORIGIN+'/case-studies/'+c['slug']+'.html'} for i,c in enumerate(CASES)]}
   crumbs=[('Home',ORIGIN+'/'),('Case studies',canonical)]
@@ -74,7 +82,7 @@ for path in sorted(DIST.rglob('*.html')):
  if crumbs:
   breadcrumb={'@type':'BreadcrumbList','@id':canonical+'#breadcrumbs','itemListElement':[{'@type':'ListItem','position':i+1,'name':name,'item':url} for i,(name,url) in enumerate(crumbs)]};graph.append(breadcrumb);page['breadcrumb']={'@id':breadcrumb['@id']}
  tags=[f'<link rel="stylesheet" href="{prefix}brand.css">',f'<meta name="description" content="{escape(description)}">',f'<link rel="canonical" href="{canonical}">',f'<link rel="icon" href="{prefix}assets/brand/favicon.svg" type="image/svg+xml">','<meta name="robots" content="index,follow,max-image-preview:large">']
- properties={'og:title':title,'og:description':description,'og:url':canonical,'og:type':'article' if relative.startswith('blog/') else 'website','og:site_name':SITE['name'],'og:image':IMAGE,'og:image:type':'image/png','og:image:width':'1200','og:image:height':'630','og:image:alt':'Thruput Labs. Workflow automation, custom software, SEO, GEO and AEO.'}
+ properties={'og:title':title,'og:description':description,'og:url':canonical,'og:type':'article' if relative.startswith('blog/') else 'website','og:site_name':SITE['name'],'og:image':IMAGE,'og:image:type':'image/png','og:image:width':'1200','og:image:height':'630','og:image:alt':'Thruput Labs wordmark'}
  tags.extend(f'<meta property="{key}" content="{escape(value)}">' for key,value in properties.items())
  tags.extend(f'<meta name="{key}" content="{escape(value)}">' for key,value in {'twitter:card':'summary_large_image','twitter:title':title,'twitter:description':description,'twitter:image':IMAGE}.items())
  tags.append('<script type="application/ld+json" id="site-schema">'+json.dumps({'@context':'https://schema.org','@graph':graph},ensure_ascii=False)+'</script>')

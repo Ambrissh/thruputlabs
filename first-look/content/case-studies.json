@@ -84,6 +84,65 @@
     "cardDescription": "Invoices, events, attendance and salaries, brought into one workspace."
   },
   {
+    "slug": "jaimahee",
+    "brand": "Jaimahee",
+    "category": "Website redesign · Local SEO · GEO",
+    "line": "A new website and AI-search foundations for a Chennai wedding and catering business.",
+    "title": "Wedding planning, from the first search to the first enquiry",
+    "lead": "Jaimahee, a family-run wedding planning and vegetarian catering business in Chennai, needed a clearer way to show what it offers. Thruput Labs redesigned the website, then used local search research and a GEO benchmark to give common wedding and catering questions useful answers.",
+    "image": "jaimahee-oonjal.webp",
+    "imageAlt": "Jaimahee’s wedding swing decorated with orange and yellow marigolds",
+    "fit": "cover",
+    "facts": [
+      [
+        "Website redesign",
+        "Services, sample menus, gallery and event enquiries"
+      ],
+      [
+        "4 dedicated service pages",
+        "Wedding planning, vegetarian wedding catering, family ceremonies and outstation catering"
+      ],
+      [
+        "20-prompt GEO benchmark",
+        "Questions families ask when researching wedding services"
+      ]
+    ],
+    "sections": [
+      {
+        "id": "website-build",
+        "title": "Website design and development",
+        "text": [
+          "We rebuilt Jaimahee’s WordPress site as a responsive website with distinct routes for planning services, menus and the gallery. The homepage introduces wedding planning and vegetarian catering separately, so families can go straight to the information they need.",
+          "The enquiry page asks for the event date, venue and service. It prepares an email draft, and visitors can also call or email Jaimahee directly. The migration preserved the original core page addresses and sample-menu PDF link."
+        ],
+        "image": "jaimahee-homepage.webp",
+        "imageAlt": "Jaimahee’s redesigned homepage with an introduction beside a photo of a decorated wedding swing"
+      },
+      {
+        "id": "geo",
+        "title": "Local SEO and GEO",
+        "text": [
+          "We researched the questions families ask about Chennai wedding services, from traditional Madi cooking to arranging an outstation event. The 20-prompt benchmark recorded where Jaimahee appeared in sampled AI answers and which sources those answers showed.",
+          "The research shaped four dedicated service pages. Families can read about arrangements for specific rituals, vegetarian menus for family ceremonies, and what to confirm about staffing and venue kitchens for outstation catering.",
+          "We also set up page metadata, structured data, a sitemap and crawl rules. Google Search Console recorded the new sitemap and early indexing after launch. The prompt benchmark is a starting point for tracking mentions and citations over time."
+        ]
+      },
+      {
+        "title": "What launched",
+        "text": [
+          "The redesigned site launched on jaimahee.com in November 2026. Visitors can explore sample menus, find the right service page and contact the team from the same site."
+        ]
+      }
+    ],
+    "website": "https://jaimahee.com/",
+    "websiteLabel": "Visit Jaimahee",
+    "cardTitle": [
+      "Plan the day.",
+      "Find the details."
+    ],
+    "cardDescription": "Website redesign and AI-search foundations for a Chennai wedding business."
+  },
+  {
     "slug": "ayini-boutique",
     "brand": "Ayini Boutique",
     "category": "Local SEO · AI-discovery strategy",
@@ -201,9 +260,9 @@
     "sections": [
       {
         "type": "project-budget",
-        "title": "The starting point: a ₹2,500 website.",
+        "title": "The original website build",
         "text": [
-          "Our first website build gave Sigaram a public home for its services, team and appointment enquiries for ₹2,500. The SEO/GEO setup and later Tamil-language work were separate follow-up phases. The original website fee is shown here as project history, not as a price for the whole engagement.",
+          "We first built Sigaram a website for its services, team and appointment enquiries. Local SEO, GEO foundations and the Tamil-language version followed as separate phases.",
           "The enquiry flow stayed familiar. Visitors prepare their details on the website, review the message in WhatsApp and send it themselves. Appointment confirmation remains with the clinic. Recruitment has its own route, so a job application does not get mixed into an appointment enquiry."
         ]
       },
@@ -285,9 +344,7 @@
       "Local care.",
       "Easier to find."
     ],
-    "cardDescription": "Local SEO, service pages and an English–Tamil website for a Thanjavur clinic.",
-    "projectFee": 2500,
-    "projectFeeLabel": "Original website build"
+    "cardDescription": "Local SEO, service pages and an English–Tamil website for a Thanjavur clinic."
   },
   {
     "slug": "ps4-gaming-lounge",
@@ -317,17 +374,10 @@
     ],
     "sections": [
       {
-        "type": "project-budget",
-        "title": "Built for ₹4,000.",
-        "text": [
-          "The PS4 Gaming Lounge website was delivered for ₹4,000. It brings the venue’s atmosphere, games, offers, pricing and booking information together in one place."
-        ]
-      },
-      {
         "title": "Let visitors picture the visit.",
         "text": [
           "The site presents the lounge through a visual opening, game information and a gallery of the space. PS5, PS4, Xbox, VR and racing simulators are introduced as parts of the venue’s experience, alongside food from Crave.",
-          "A visitor can browse what is available, look through offers and tournaments, and find pricing and booking information within the same website. The structure keeps the excitement of the venue connected to the practical details of planning a visit."
+          "A visitor can browse the games, look through offers and tournaments, and find booking information on the same site. The structure keeps the excitement of the venue connected to the practical details of planning a visit."
         ]
       },
       {
@@ -355,8 +405,7 @@
       "Pick a game.",
       "Plan your visit."
     ],
-    "cardDescription": "Games, offers, pricing and booking information for the Thanjavur lounge.",
-    "projectFee": 4000
+    "cardDescription": "Console, VR and racing experiences, with a clear route to booking."
   },
   {
     "slug": "pk-tex",
@@ -373,7 +422,7 @@
     "facts": [
       [
         "Product discovery",
-        "Categories and price filters"
+        "Browse by saree collection"
       ],
       [
         "Product context",
@@ -386,17 +435,10 @@
     ],
     "sections": [
       {
-        "type": "project-budget",
-        "title": "Built for ₹4,000.",
-        "text": [
-          "The PK TEX website was delivered for ₹4,000. The project connects a visual saree catalogue with product details and product-specific WhatsApp enquiries."
-        ]
-      },
-      {
         "title": "Let the collection do the talking.",
         "text": [
           "The website introduces the Elampillai brand through silk sarees, gold zari and strong product photography. Collections include cotton, silk, festive and devotional sarees, giving customers more than one way to begin browsing.",
-          "Category navigation and price filtering help narrow the catalogue. Individual product imagery, colour information and length details provide the context needed to choose what to ask about next."
+          "Category navigation helps narrow the catalogue. Product photography, colour information and length details give shoppers context before they enquire."
         ]
       },
       {
@@ -419,7 +461,6 @@
       "See the saree.",
       "Start the chat."
     ],
-    "cardDescription": "A saree catalogue that carries the selected product into WhatsApp.",
-    "projectFee": 4000
+    "cardDescription": "A saree catalogue that carries the selected product into WhatsApp."
   }
 ]

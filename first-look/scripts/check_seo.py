@@ -57,6 +57,10 @@ assert sorted(locations)==sorted(p.canon[0] for p in pages.values()),'Sitemap sh
 robots=(DIST/'robots.txt').read_text();assert 'Disallow: /\n' not in robots and 'Sitemap: '+ORIGIN+'/sitemap.xml' in robots
 home=(DIST/'index.html').read_text()
 assert '<a href="#about" data-page="services">Services</a>' in home,'Services needs a no-JavaScript link'
+home_schema=next(node for schema in pages[(DIST/'index.html').resolve()].schemas for node in schema['@graph'] if node['@type']=='WebPage')
+service_urls={service['url'] for service in home_schema['mainEntity']}
+assert {ORIGIN+'/#websites',ORIGIN+'/#geo'} <= service_urls,'Website design and GEO need separate structured services'
+assert all(urlsplit(url).fragment in pages[(DIST/'index.html').resolve()].ids for url in service_urls)
 article=(ROOT/'content/blog/ai-seo-geo-workflow.md').read_text().strip()
 assert article.endswith('?') and 'vibe coding' in article.lower() and 'AI-native development' in article
 print(f'PASS: {len(pages)} canonical pages, readable headings, descriptions, social cards, schema, sitemap, crawl directives and internal fragment links. AI-native article ends with a question.')
